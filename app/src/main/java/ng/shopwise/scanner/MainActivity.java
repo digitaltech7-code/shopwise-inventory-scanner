@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private EditText emailInput, passwordInput, barcodeInput;
     private TextView status, productCard, authLabel;
     private LinearLayout root;
+    private ScrollView pageScroll;
     private String bearerToken = null;
     private String lastBarcode = "";
 
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
         root.addView(emailInput); root.addView(passwordInput);
         Button login = button("SIGN IN",true); root.addView(login); login.setOnClickListener(v -> login());
         status = message("Not signed in. Your ERP password is sent only over HTTPS to the Shopwise server."); root.addView(status);
-        footer(root); setContentView(root);
+        footer(root); setContentView(pageScroll);
     }
 
     private void buildHome() {
@@ -66,7 +67,7 @@ public class MainActivity extends Activity {
         addFeature("STOCK COUNT","Count capture and submission are staged for the server-side stock-count workflow. No direct stock table updates are made by this app.");
         addFeature("RECEIVING VOUCHERS","Receiving voucher selection and scanned quantity capture require the server bridge. Scanning alone never posts stock.");
         status=message("Connected session. Product lookup requires the matching Scanner API bridge on erp.shopwise.ng.");root.addView(status);
-        footer(root);setContentView(root);
+        footer(root);setContentView(pageScroll);
     }
 
     private void login() {
@@ -128,7 +129,7 @@ public class MainActivity extends Activity {
             lastBarcode=data.trim();if(barcodeInput!=null){barcodeInput.setText(lastBarcode);barcodeInput.setSelection(lastBarcode.length());if(bearerToken!=null)lookupProduct();else if(status!=null)status.setText("Scanned "+lastBarcode+". Sign in to retrieve product details.");}
         }
     }}
-    private LinearLayout page(){ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(18),dp(18),dp(18),dp(24));l.setBackgroundColor(Color.rgb(247,248,249));s.addView(l);return l;}
+    private LinearLayout page(){pageScroll=new ScrollView(this);pageScroll.setFillViewport(true);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(18),dp(18),dp(18),dp(24));l.setBackgroundColor(Color.rgb(247,248,249));pageScroll.addView(l,new ScrollView.LayoutParams(-1,-2));return l;}
     private void brand(LinearLayout l){addText(l,"SHOPWISE",28,Color.rgb(167,25,32),true);addText(l,"INVENTORY SCANNER  •  ZEBRA TC21",11,Color.DKGRAY,true);}
     private void addText(LinearLayout l,String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);t.setPadding(0,dp(7),0,dp(7));l.addView(t);}
     private EditText field(String hint,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(16);e.setHint(hint);e.setInputType(type);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(54));p.topMargin=dp(9);e.setLayoutParams(p);return e;}

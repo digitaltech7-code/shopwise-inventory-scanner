@@ -1,24 +1,32 @@
-# Implementation status — Beta 2
+# SHOPWISE Scanner Beta 3 — implementation and release status
 
-## Confirmed source-derived facts
-- Staff login in the supplied Perfex Authentication_model queries the staff table by email, checks the password with `app_hasher()->CheckPassword`, and rejects inactive staff.
-- The same method uses the normal browser session and handles 2FA by returning a two-factor challenge instead of establishing a logged-in staff session.
-- Staff individual permissions are stored in the unprefixed `staff_permissions` table with `staff_id`, `feature`, and `capability` columns (confirmed in the supplied Staff_model).
-- Inventory item view/edit checks in the supplied Inventory controller use the `warehouse_item` feature and `view` / `edit` capabilities.
+Target device: Zebra TC21 / Android 11 / DataWedge 11.3.28  
+Application ID: `ng.shopwise.scanner`  
+Display name: `Shopwise`  
+Version: `1.0.0-beta3`
 
-## Beta 2 design decisions
-- The mobile API does not call `Authentication_model::login()` because that method creates a browser session and is not a mobile token API.
-- Password verification uses the same Perfex hasher helper; inactive accounts are denied.
-- Accounts with either Perfex 2FA mode enabled are denied pending a dedicated mobile 2FA flow. This is intentionally fail-closed.
-- API token is a 256-bit random opaque value; only SHA-256 hash is stored.
-- Tokens expire in 12 hours, can be revoked at sign-out, and are invalidated if the staff account becomes inactive or its password is changed after token issuance.
-- Item lookup uses the exact barcode or item code and requires `warehouse_item` view permission. Duplicate matches are rejected.
-- This increment reads item master data only; it does not update stock, price, or receiving vouchers.
+## Confirmed client capabilities in this source
+- Perfex staff authentication through the existing SHOPWISE Scanner API (`POST /session`).
+- Bearer-token product lookup (`GET /item/{barcode_or_item_code}`).
+- Product details and assigned-warehouse balances from the API response.
+- Logout (`POST /logout`).
+- Zebra DataWedge intent receiver for `ng.shopwise.scanner.SCAN` and `com.symbol.datawedge.data`.
+- App display name and launcher icons using the user-approved SHOPWISE logo.
+- Scroll container is now correctly installed as the Activity content view. The previous code constructed a ScrollView but displayed only its child LinearLayout.
 
-## Not yet verified
-- Staging Perfex routing and CSRF configuration.
-- Whether the installed Inventory database has all referenced item master columns in the live schema.
-- End-to-end login, permission checks, rate limiting and token revocation against a staging ERP.
-- On-hand calculation and warehouse-specific visibility.
-- Receiving Voucher list/detail/scan/submit integration.
-- Android compilation and TC21/DataWedge hardware validation.
+## First-release scope approved by user
+1. Inventory Lookup.
+2. Price Management.
+3. Stock Count.
+4. Receiving Vouchers.
+
+## Important API dependency / incomplete functionality
+The currently installed server API 0.3.1 supports session, me, logout, item lookup and authorised selling-price update. The Android Beta 2 source did not implement the price-update screen. The server API does not yet expose the complete stock-count session/submission and Receiving Voucher selection/line-quantity/posting workflows required for the approved scope.
+
+Therefore this Beta 3 source is a corrected, branded client foundation, not yet a complete operational implementation of all four workflows. Do not represent stock count or receiving as live until their server endpoints and audit-safe posting paths are implemented and tested. Do not directly update Inventory stock tables from the Android client.
+
+## Known diagnostic limitation
+The user's Beta 2 app crashes on launch on the TC21. No Android logcat crash report has yet been supplied. The source review identified and corrected a ScrollView/content-view wiring defect, but that defect alone is not proven to be the cause of the startup crash. A successful cloud compilation does not prove runtime stability. Capture `adb logcat` from the physical TC21 before treating the crash as conclusively fixed.
+
+## Build output
+GitHub Actions produces `Shopwise.apk` in the `Shopwise-Android-APK` artifact. Package ID remains `ng.shopwise.scanner` so Android can treat it as an update when signing keys match. This is a debug build for controlled testing, not a production-signed release.
